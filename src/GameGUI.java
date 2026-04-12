@@ -52,7 +52,7 @@ public class GameGUI extends JFrame {
         ));
         cardPanel.setPreferredSize(new Dimension(780, 460));
 
-        JLabel titleLabel = new JLabel("🌟 Le Damier Magique 🌟");
+        JLabel titleLabel = new JLabel("Le Damier Magique ");
         titleLabel.setFont(new Font("Comic Sans MS", Font.BOLD, 42)); // Police plus ludique
         titleLabel.setForeground(new Color(255, 140, 0));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -72,7 +72,7 @@ public class GameGUI extends JFrame {
 
         JPanel player1Panel = new JPanel(new BorderLayout(0, 8));
         player1Panel.setBackground(Color.WHITE);
-        JLabel player1Label = new JLabel("🦄 Nom de l'Équipe Rose :");
+        JLabel player1Label = new JLabel(" Nom de l'Équipe Rose :");
         player1Label.setFont(new Font("Comic Sans MS", Font.BOLD, 16));
         player1Label.setForeground(COLOR_P1);
         player1Field = new JTextField("Équipe Rose");
@@ -84,7 +84,7 @@ public class GameGUI extends JFrame {
 
         JPanel player2Panel = new JPanel(new BorderLayout(0, 8));
         player2Panel.setBackground(Color.WHITE);
-        JLabel player2Label = new JLabel("🦖 Nom de l'Équipe Verte :");
+        JLabel player2Label = new JLabel(" Nom de l'Équipe Verte :");
         player2Label.setFont(new Font("Comic Sans MS", Font.BOLD, 16));
         player2Label.setForeground(COLOR_P2);
         player2Field = new JTextField("Équipe Verte");
@@ -97,7 +97,7 @@ public class GameGUI extends JFrame {
         cardPanel.add(formPanel);
         cardPanel.add(Box.createRigidArea(new Dimension(0, 40)));
 
-        playButton = new JButton("▶ C'EST PARTI !");
+        playButton = new JButton("C'EST PARTI !");
         playButton.setFont(new Font("Comic Sans MS", Font.BOLD, 24));
         playButton.setBackground(new Color(255, 215, 0)); // Jaune or
         playButton.setForeground(new Color(139, 69, 19)); // Marron
@@ -144,7 +144,7 @@ public class GameGUI extends JFrame {
         historyPanel.setBackground(COLOR_BG);
         historyPanel.setBorder(BorderFactory.createEmptyBorder(15, 0, 15, 15));
         
-        JLabel historyLabel = new JLabel("📜 Le Carnet d'Aventures");
+        JLabel historyLabel = new JLabel(" Le Carnet d'Aventures");
         historyLabel.setForeground(new Color(70, 130, 180));
         historyLabel.setFont(new Font("Comic Sans MS", Font.BOLD, 18));
         historyLabel.setHorizontalAlignment(SwingConstants.CENTER);
@@ -166,7 +166,7 @@ public class GameGUI extends JFrame {
         statusLabel.setForeground(new Color(70, 130, 180));
         statusPanel.add(statusLabel);
 
-        restartButton = new JButton("🔄 Rejouer");
+        restartButton = new JButton(" Rejouer");
         restartButton.setFont(new Font("Comic Sans MS", Font.BOLD, 14));
         restartButton.setBackground(new Color(255, 165, 0));
         restartButton.setForeground(Color.WHITE);
@@ -221,12 +221,12 @@ public class GameGUI extends JFrame {
     }
 
     private void updateStatus() {
-        String status = game.getPlayer1Name() + " : " + game.countPieces(Piece.Color.BLANC) + " 🦄" +
-                        "   |   " + game.getPlayer2Name() + " : " + game.countPieces(Piece.Color.NOIR) + " 🦖" +
+        String status = game.getPlayer1Name() + " : " + game.countPieces(Piece.Color.BLANC) +  
+                        "   |   " + game.getPlayer2Name() + " : " + game.countPieces(Piece.Color.NOIR)  +
                         "   |   C'est à " + game.getCurrentPlayerName() + " de jouer !";
 
         if (game.isGameOver()) {
-            status = "🏆 BRAVO " + game.getWinnerName() + " ! Tu as gagné ! 🏆";
+            status = " BRAVO " + game.getWinnerName() + " ! Tu as gagné ! ";
             restartButton.setEnabled(true);
         } else {
             restartButton.setEnabled(false);
@@ -238,7 +238,7 @@ public class GameGUI extends JFrame {
         historiqueArea.setText("");
         int numero = 1;
         for (Move m : game.getHistoriqueCoups()) {
-            String typeCoup = m.isCapture() ? " (Miam ! 🍬)" : " (Avance 🐾)";
+            String typeCoup = m.isCapture() ? " (Miam ! )" : " (Avance )";
             historiqueArea.append(numero + ". " + m.toString() + typeCoup + "\n");
             numero++;
         }
@@ -270,7 +270,7 @@ public class GameGUI extends JFrame {
                     if (game.isGameOver()) {
                         JOptionPane.showMessageDialog(this,
                             "Félicitations " + game.getWinnerName() + " ! Tu es le grand gagnant !",
-                            "🎉 Victoire ! 🎉", JOptionPane.INFORMATION_MESSAGE);
+                            " Victoire ! ", JOptionPane.INFORMATION_MESSAGE);
                     }
                 } else {
                     JOptionPane.showMessageDialog(this, "Oups ! Tu ne peux pas aller là.", "Coup invalide", JOptionPane.WARNING_MESSAGE);
