@@ -76,6 +76,7 @@ public class Game {
             }
         }
 
+        // Si une capture est possible, elle est obligatoire
         if (!captures.isEmpty()) return captures;
 
         for (int row = 0; row < board.getSize(); row++) {
@@ -103,6 +104,7 @@ public class Game {
 
             while (board.isValidPosition(nextRow, nextCol) && board.isEmptySquare(nextRow, nextCol)) {
                 if (!piece.isDame()) {
+                    // Les pions blancs montent (vers l'index 0), les noirs descendent
                     if (piece.getColor() == Piece.Color.BLANC && dir[0] > 0) break;
                     if (piece.getColor() == Piece.Color.NOIR && dir[0] < 0) break;
 
@@ -126,9 +128,17 @@ public class Game {
         int[][] directions = { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } };
 
         for (int[] dir : directions) {
+            
+            // LA REGLE EST ICI : On empêche les pions de capturer en arrière
+            if (!piece.isDame()) {
+                if (piece.getColor() == Piece.Color.BLANC && dir[0] > 0) continue;
+                if (piece.getColor() == Piece.Color.NOIR && dir[0] < 0) continue;
+            }
+
             int targetRow = row + dir[0];
             int targetCol = col + dir[1];
 
+            // La dame cherche la pièce adverse le long de la diagonale
             if (piece.isDame()) {
                 while (board.isValidPosition(targetRow, targetCol) && board.isEmptySquare(targetRow, targetCol)) {
                     targetRow += dir[0];
@@ -142,12 +152,13 @@ public class Game {
                     int landRow = targetRow + dir[0];
                     int landCol = targetCol + dir[1];
 
+                    // Cases libres d'atterrissage après la pièce mangée
                     while (board.isValidPosition(landRow, landCol) && board.isEmptySquare(landRow, landCol)) {
                         Move move = new Move(row, col, landRow, landCol);
                         move.setCapturedPiece(targetPiece);
                         moves.add(move);
 
-                        if (!piece.isDame()) break;
+                        if (!piece.isDame()) break; // Le pion atterrit juste derrière
 
                         landRow += dir[0];
                         landCol += dir[1];
@@ -181,6 +192,7 @@ public class Game {
 
         historiqueCoups.add(selectedMove);
 
+        // Gestion des captures multiples (La Rafle)
         if (selectedMove.isCapture()) {
             board.removePiece(selectedMove.getCapturedPiece().getRow(), selectedMove.getCapturedPiece().getCol());
             
@@ -189,12 +201,14 @@ public class Game {
             
             List<Move> extraCaptures = getCaptureMoves(piece.getRow(), piece.getCol());
             if (!extraCaptures.isEmpty()) {
-                return true; // Rafle : le joueur continue
+                // On redonne la main au même joueur pour continuer à manger
+                return true; 
             }
         }
 
         checkPromotion(piece);
         
+        // Fin du tour, on passe à l'adversaire
         currentPlayer = (currentPlayer == Piece.Color.BLANC) ? Piece.Color.NOIR : Piece.Color.BLANC;
         return true;
     }
