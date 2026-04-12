@@ -5,38 +5,25 @@ import java.util.List;
 public class Game {
     private Board board;
     private Piece.Color currentPlayer;
-    private final String player1Name;
-    private final String player2Name;
-    private List<Move> validMoves;
+    private Joueur joueur1;
+    private Joueur joueur2;
     private final List<Move> historiqueCoups;
 
     public Game(String nomJoueur1, String nomJoueur2) {
         board = new Board();
         currentPlayer = Piece.Color.BLANC;
-        player1Name = (nomJoueur1 == null || nomJoueur1.trim().isEmpty()) ? "Joueur 1" : nomJoueur1.trim();
-        player2Name = (nomJoueur2 == null || nomJoueur2.trim().isEmpty()) ? "Joueur 2" : nomJoueur2.trim();
+        joueur1 = new Joueur(nomJoueur1, Piece.Color.BLANC);
+        joueur2 = new Joueur(nomJoueur2, Piece.Color.NOIR);
         historiqueCoups = new ArrayList<>();
-        validMoves = new ArrayList<>();
     }
 
-    public Board getBoard() {
-        return board;
-    }
-
-    public Piece.Color getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public String getPlayer1Name() {
-        return player1Name;
-    }
-
-    public String getPlayer2Name() {
-        return player2Name;
-    }
-
+    public Board getBoard() { return board; }
+    public Piece.Color getCurrentPlayer() { return currentPlayer; }
+    public String getPlayer1Name() { return joueur1.getNom(); }
+    public String getPlayer2Name() { return joueur2.getNom(); }
+    
     public String getCurrentPlayerName() {
-        return currentPlayer == Piece.Color.BLANC ? player1Name : player2Name;
+        return currentPlayer == Piece.Color.BLANC ? joueur1.getNom() : joueur2.getNom();
     }
 
     public List<Move> getHistoriqueCoups() {
@@ -57,12 +44,8 @@ public class Game {
     }
 
     public Piece.Color getWinner() {
-        if (countPieces(Piece.Color.BLANC) == 0) {
-            return Piece.Color.NOIR;
-        }
-        if (countPieces(Piece.Color.NOIR) == 0) {
-            return Piece.Color.BLANC;
-        }
+        if (countPieces(Piece.Color.BLANC) == 0) return Piece.Color.NOIR;
+        if (countPieces(Piece.Color.NOIR) == 0) return Piece.Color.BLANC;
         if (getValidMoves().isEmpty()) {
             return currentPlayer == Piece.Color.BLANC ? Piece.Color.NOIR : Piece.Color.BLANC;
         }
@@ -71,10 +54,8 @@ public class Game {
 
     public String getWinnerName() {
         Piece.Color winner = getWinner();
-        if (winner == Piece.Color.BLANC)
-            return player1Name;
-        if (winner == Piece.Color.NOIR)
-            return player2Name;
+        if (winner == Piece.Color.BLANC) return joueur1.getNom();
+        if (winner == Piece.Color.NOIR) return joueur2.getNom();
         return "Aucun";
     }
 
@@ -95,9 +76,7 @@ public class Game {
             }
         }
 
-        if (!captures.isEmpty()) {
-            return captures;
-        }
+        if (!captures.isEmpty()) return captures;
 
         for (int row = 0; row < board.getSize(); row++) {
             for (int col = 0; col < board.getSize(); col++) {
@@ -114,8 +93,7 @@ public class Game {
     private List<Move> getSimpleMoves(int row, int col) {
         List<Move> moves = new ArrayList<>();
         Piece piece = board.getPiece(row, col);
-        if (piece == null)
-            return moves;
+        if (piece == null) return moves;
 
         int[][] directions = { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } };
 
@@ -123,12 +101,10 @@ public class Game {
             int nextRow = row + dir[0];
             int nextCol = col + dir[1];
 
-            while (board.isValid(nextRow, nextCol) && board.isEmptySquare(nextRow, nextCol)) {
+            while (board.isValidPosition(nextRow, nextCol) && board.isEmptySquare(nextRow, nextCol)) {
                 if (!piece.isDame()) {
-                    if (piece.getColor() == Piece.Color.BLANC && dir[0] > 0)
-                        break;
-                    if (piece.getColor() == Piece.Color.NOIR && dir[0] < 0)
-                        break;
+                    if (piece.getColor() == Piece.Color.BLANC && dir[0] > 0) break;
+                    if (piece.getColor() == Piece.Color.NOIR && dir[0] < 0) break;
 
                     moves.add(new Move(row, col, nextRow, nextCol));
                     break;
@@ -145,8 +121,7 @@ public class Game {
     private List<Move> getCaptureMoves(int row, int col) {
         List<Move> moves = new ArrayList<>();
         Piece piece = board.getPiece(row, col);
-        if (piece == null)
-            return moves;
+        if (piece == null) return moves;
 
         int[][] directions = { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } };
 
@@ -155,25 +130,24 @@ public class Game {
             int targetCol = col + dir[1];
 
             if (piece.isDame()) {
-                while (board.isValid(targetRow, targetCol) && board.isEmptySquare(targetRow, targetCol)) {
+                while (board.isValidPosition(targetRow, targetCol) && board.isEmptySquare(targetRow, targetCol)) {
                     targetRow += dir[0];
                     targetCol += dir[1];
                 }
             }
 
-            if (board.isValid(targetRow, targetCol)) {
+            if (board.isValidPosition(targetRow, targetCol)) {
                 Piece targetPiece = board.getPiece(targetRow, targetCol);
                 if (targetPiece != null && targetPiece.getColor() != piece.getColor()) {
                     int landRow = targetRow + dir[0];
                     int landCol = targetCol + dir[1];
 
-                    while (board.isValid(landRow, landCol) && board.isEmptySquare(landRow, landCol)) {
+                    while (board.isValidPosition(landRow, landCol) && board.isEmptySquare(landRow, landCol)) {
                         Move move = new Move(row, col, landRow, landCol);
                         move.setCapturedPiece(targetPiece);
                         moves.add(move);
 
-                        if (!piece.isDame())
-                            break;
+                        if (!piece.isDame()) break;
 
                         landRow += dir[0];
                         landCol += dir[1];
@@ -185,9 +159,7 @@ public class Game {
     }
 
     public boolean makeMove(Move move) {
-        if (move == null || isGameOver()) {
-            return false;
-        }
+        if (move == null || isGameOver()) return false;
 
         List<Move> validMovesList = getValidMoves();
         Move selectedMove = null;
@@ -198,7 +170,7 @@ public class Game {
                 selectedMove = v;
                 break;
             }
-        }s
+        }
 
         if (selectedMove == null) return false;
 
@@ -212,9 +184,12 @@ public class Game {
         if (selectedMove.isCapture()) {
             board.removePiece(selectedMove.getCapturedPiece().getRow(), selectedMove.getCapturedPiece().getCol());
             
+            if(currentPlayer == Piece.Color.BLANC) joueur1.incrementerCaptures();
+            else joueur2.incrementerCaptures();
+            
             List<Move> extraCaptures = getCaptureMoves(piece.getRow(), piece.getCol());
             if (!extraCaptures.isEmpty()) {
-                return true; 
+                return true; // Rafle : le joueur continue
             }
         }
 
@@ -225,8 +200,7 @@ public class Game {
     }
 
     private void checkPromotion(Piece piece) {
-        if (piece.isDame())
-            return;
+        if (piece.isDame()) return;
 
         if (piece.getColor() == Piece.Color.BLANC && piece.getRow() == 0) {
             board.setPiece(piece.getRow(), piece.getCol(), new Dame(Piece.Color.BLANC, piece.getRow(), piece.getCol()));

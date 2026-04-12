@@ -16,33 +16,13 @@ public class Move {
         this.capturedPiece = null;
     }
     
-    public int getFromRow() {
-        return fromRow;
-    }
-    
-    public int getFromCol() {
-        return fromCol;
-    }
-    
-    public int getToRow() {
-        return toRow;
-    }
-    
-    public int getToCol() {
-        return toCol;
-    }
-    
-    public Piece getCapturedPiece() {
-        return capturedPiece;
-    }
-    
-    public void setCapturedPiece(Piece piece) {
-        this.capturedPiece = piece;
-    }
-    
-    public boolean isCapture() {
-        return capturedPiece != null;
-    }
+    public int getFromRow() { return fromRow; }
+    public int getFromCol() { return fromCol; }
+    public int getToRow() { return toRow; }
+    public int getToCol() { return toCol; }
+    public Piece getCapturedPiece() { return capturedPiece; }
+    public void setCapturedPiece(Piece piece) { this.capturedPiece = piece; }
+    public boolean isCapture() { return capturedPiece != null; }
     
     @Override
     public String toString() {
