@@ -9,7 +9,7 @@ public class GameGUI extends JFrame {
     private int selectedRow = -1;
     private int selectedCol = -1;
     
-    private JTextArea historiqueArea; // L'historique des coups
+    private JTextArea historiqueArea;
     
     private JPanel welcomePanel;
     private JTextField player1Field;
@@ -109,7 +109,6 @@ public class GameGUI extends JFrame {
         setLayout(new BorderLayout());
         getContentPane().setBackground(new Color(8, 24, 55));
 
-        // Plateau central
         boardPanel = new JPanel(new GridLayout(8, 8, 4, 4));
         boardPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         boardPanel.setBackground(new Color(8, 24, 55));
@@ -133,7 +132,6 @@ public class GameGUI extends JFrame {
         }
         add(boardPanel, BorderLayout.CENTER);
 
-        // Panneau Historique (à droite)
         JPanel historyPanel = new JPanel(new BorderLayout(0, 10));
         historyPanel.setBackground(new Color(8, 24, 55));
         historyPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 20));
@@ -152,7 +150,6 @@ public class GameGUI extends JFrame {
         historyPanel.add(scrollPane, BorderLayout.CENTER);
         add(historyPanel, BorderLayout.EAST);
 
-        // Barre de statut en bas
         statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         statusPanel.setBackground(new Color(8, 24, 55));
         statusPanel.setBorder(BorderFactory.createEmptyBorder(14, 22, 14, 22));
@@ -302,8 +299,7 @@ public class GameGUI extends JFrame {
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
                 FontMetrics fm = g2.getFontMetrics();
                 
-                // LE SYMBOLE CORRIGE DE LA DAME EST ICI
-                String symbol = "\u2654"; 
+                String symbol = "\u2654"; // Couronne garantie
                 
                 int sx = x + (size - fm.stringWidth(symbol)) / 2;
                 int sy = y + ((size - fm.getHeight()) / 2) + fm.getAscent();
