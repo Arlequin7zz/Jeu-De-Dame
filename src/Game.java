@@ -138,9 +138,9 @@ public class Game {
     private Move findMatchingMove(Move requested, List<Move> legalMoves) {
         for (Move legal : legalMoves) {
             if (legal.getFromRow() == requested.getFromRow()
-                && legal.getFromCol() == requested.getFromCol()
-                && legal.getToRow() == requested.getToRow()
-                && legal.getToCol() == requested.getToCol()) {
+                    && legal.getFromCol() == requested.getFromCol()
+                    && legal.getToRow() == requested.getToRow()
+                    && legal.getToCol() == requested.getToCol()) {
                 return legal;
             }
         }
@@ -162,18 +162,17 @@ public class Game {
             }
         }
 
-        // Règle standard: la capture est prioritaire.
         return captures.isEmpty() ? simpleMoves : captures;
     }
 
     private void addMovesForPiece(Piece piece, List<Move> captures, List<Move> simpleMoves) {
         int[][] directions;
         if (piece.isDame()) {
-            directions = new int[][] {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
+            directions = new int[][] { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } };
         } else if (piece.getColor() == Piece.Color.BLANC) {
-            directions = new int[][] {{-1, -1}, {-1, 1}};
+            directions = new int[][] { { -1, -1 }, { -1, 1 } };
         } else {
-            directions = new int[][] {{1, -1}, {1, 1}};
+            directions = new int[][] { { 1, -1 }, { 1, 1 } };
         }
 
         for (int[] dir : directions) {
