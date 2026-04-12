@@ -312,7 +312,7 @@ public class GameGUI extends JFrame {
             g2.setStroke(new BasicStroke(3));
             g2.drawOval(x + 5, y + 5, size - 10, size - 10);
             
-            // Si c'est une dame, on dessine une belle étoile !
+            
             if (king) {
                 g2.setColor(Color.YELLOW);
                 g2.setFont(new Font("Segoe UI Emoji", Font.BOLD, 26));
