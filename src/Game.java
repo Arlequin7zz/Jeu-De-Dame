@@ -8,6 +8,9 @@ public class Game {
     private Joueur joueur1;
     private Joueur joueur2;
     private final List<Move> historiqueCoups;
+    
+    // Mémorise la pièce si elle est au milieu d'une série de captures (Rafle)
+    private Piece currentRaflePiece;
 
     public Game(String nomJoueur1, String nomJoueur2) {
         board = new Board();
@@ -15,6 +18,7 @@ public class Game {
         joueur1 = new Joueur(nomJoueur1, Piece.Color.BLANC);
         joueur2 = new Joueur(nomJoueur2, Piece.Color.NOIR);
         historiqueCoups = new ArrayList<>();
+        currentRaflePiece = null;
     }
 
     public Board getBoard() { return board; }
@@ -64,21 +68,28 @@ public class Game {
     }
 
     public List<Move> getValidMoves() {
+        // 1. Si on est en pleine rafle, seule la pièce de la rafle peut bouger, et elle PEUT capturer en arrière
+        if (currentRaflePiece != null) {
+            return getCaptureMoves(currentRaflePiece.getRow(), currentRaflePiece.getCol(), true);
+        }
+
         List<Move> captures = new ArrayList<>();
         List<Move> simpleMoves = new ArrayList<>();
 
+        // 2. Recherche normale des captures (pas de rafle en cours, captures vers l'avant pour les pions)
         for (int row = 0; row < board.getSize(); row++) {
             for (int col = 0; col < board.getSize(); col++) {
                 Piece piece = board.getPiece(row, col);
                 if (piece != null && piece.getColor() == currentPlayer) {
-                    captures.addAll(getCaptureMoves(row, col));
+                    captures.addAll(getCaptureMoves(row, col, false));
                 }
             }
         }
 
-        // Si une capture est possible, elle est obligatoire
+        // La prise est obligatoire
         if (!captures.isEmpty()) return captures;
 
+        // 3. S'il n'y a pas de captures, on cherche les mouvements simples
         for (int row = 0; row < board.getSize(); row++) {
             for (int col = 0; col < board.getSize(); col++) {
                 Piece piece = board.getPiece(row, col);
@@ -104,7 +115,6 @@ public class Game {
 
             while (board.isValidPosition(nextRow, nextCol) && board.isEmptySquare(nextRow, nextCol)) {
                 if (!piece.isDame()) {
-                    // Les pions blancs montent (vers l'index 0), les noirs descendent
                     if (piece.getColor() == Piece.Color.BLANC && dir[0] > 0) break;
                     if (piece.getColor() == Piece.Color.NOIR && dir[0] < 0) break;
 
@@ -120,7 +130,8 @@ public class Game {
         return moves;
     }
 
-    private List<Move> getCaptureMoves(int row, int col) {
+    // Le paramètre "isRafle" indique si le pion est en plein combo (autorise l'arrière)
+    private List<Move> getCaptureMoves(int row, int col, boolean isRafle) {
         List<Move> moves = new ArrayList<>();
         Piece piece = board.getPiece(row, col);
         if (piece == null) return moves;
@@ -129,16 +140,17 @@ public class Game {
 
         for (int[] dir : directions) {
             
-            // LA REGLE EST ICI : On empêche les pions de capturer en arrière
+            // LA NOUVELLE REGLE : Si on n'est PAS dans une rafle, le pion ne recule pas
             if (!piece.isDame()) {
-                if (piece.getColor() == Piece.Color.BLANC && dir[0] > 0) continue;
-                if (piece.getColor() == Piece.Color.NOIR && dir[0] < 0) continue;
+                if (!isRafle) {
+                    if (piece.getColor() == Piece.Color.BLANC && dir[0] > 0) continue;
+                    if (piece.getColor() == Piece.Color.NOIR && dir[0] < 0) continue;
+                }
             }
 
             int targetRow = row + dir[0];
             int targetCol = col + dir[1];
 
-            // La dame cherche la pièce adverse le long de la diagonale
             if (piece.isDame()) {
                 while (board.isValidPosition(targetRow, targetCol) && board.isEmptySquare(targetRow, targetCol)) {
                     targetRow += dir[0];
@@ -152,13 +164,12 @@ public class Game {
                     int landRow = targetRow + dir[0];
                     int landCol = targetCol + dir[1];
 
-                    // Cases libres d'atterrissage après la pièce mangée
                     while (board.isValidPosition(landRow, landCol) && board.isEmptySquare(landRow, landCol)) {
                         Move move = new Move(row, col, landRow, landCol);
                         move.setCapturedPiece(targetPiece);
                         moves.add(move);
 
-                        if (!piece.isDame()) break; // Le pion atterrit juste derrière
+                        if (!piece.isDame()) break;
 
                         landRow += dir[0];
                         landCol += dir[1];
@@ -192,23 +203,23 @@ public class Game {
 
         historiqueCoups.add(selectedMove);
 
-        // Gestion des captures multiples (La Rafle)
         if (selectedMove.isCapture()) {
             board.removePiece(selectedMove.getCapturedPiece().getRow(), selectedMove.getCapturedPiece().getCol());
             
             if(currentPlayer == Piece.Color.BLANC) joueur1.incrementerCaptures();
             else joueur2.incrementerCaptures();
             
-            List<Move> extraCaptures = getCaptureMoves(piece.getRow(), piece.getCol());
+            // On vérifie si une autre capture est possible en activant isRafle=true
+            List<Move> extraCaptures = getCaptureMoves(piece.getRow(), piece.getCol(), true);
             if (!extraCaptures.isEmpty()) {
-                // On redonne la main au même joueur pour continuer à manger
+                currentRaflePiece = piece; // On bloque le jeu sur cette pièce !
                 return true; 
             }
         }
 
+        // Fin du tour (mouvement simple, ou plus de captures possibles)
+        currentRaflePiece = null;
         checkPromotion(piece);
-        
-        // Fin du tour, on passe à l'adversaire
         currentPlayer = (currentPlayer == Piece.Color.BLANC) ? Piece.Color.NOIR : Piece.Color.BLANC;
         return true;
     }
