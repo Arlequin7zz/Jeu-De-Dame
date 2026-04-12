@@ -9,7 +9,7 @@ public class GameUI {
     private Scanner scanner;
     
     public GameUI() {
-        game = new Game();
+        game = new Game("Joueur 1", "Joueur 2");
         scanner = new Scanner(System.in);
     }
     
